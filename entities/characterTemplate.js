@@ -59,4 +59,5 @@ var charProto = {
     name: "",
     isPlayer1: false,
     sleeping : false,
+    respawnGuard: 0,
 }

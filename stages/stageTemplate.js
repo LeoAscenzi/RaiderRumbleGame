@@ -25,6 +25,8 @@ var stageProto = {
     timerIncrement: 0,
     maxTime: 180,
     skyBoxURL: "",
+    night: false,
+    snowing: false,
     player1SpawnX: -10,
     player1SpawnY: 20,
     player1SpawnZ: 0,

@@ -168,8 +168,8 @@ function handleKeyDown(keyEvent){
             //jumping
             stage.player1.heldKeys.up = true;
             stage.player1.jump();
-            this.isGrabLedge = false;
-            this.grabLedgeTimer = 100;
+            stage.player1.isGrabLedge = false;
+            stage.player1.grabLedgeTimer = 100;
           }
           if(keyEvent.key == "s"){
             //jumping
@@ -258,7 +258,7 @@ function handleKeyDown(keyEvent){
                   params = new devParameters();
                   const datGui  = new dat.GUI({ autoPlace: true });
                   datGui.domElement.id = 'gui'
-                  folder = datGui.addFolder(`Quick Select`);
+                  var folder = datGui.addFolder(`Quick Select`);
 
                   folder.add(params,"selectedPlayer1");
                   folder.add(params,"selectedPlayer2");

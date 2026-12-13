@@ -1,5 +1,6 @@
 var devParameters;
 var params;
+var selectedStageDat;
 
 function titleScreenLoop(){
 
@@ -78,6 +79,15 @@ function buildTitleScreen(){
 function setDevParams(){
     selectedPlayer1 = eval(params.selectedPlayer1);
     selectedPlayer2 = eval(params.selectedPlayer2);
+    //the same character twice would share one object, so player 2 gets the "1" copy (raider -> raider1)
+    if(selectedPlayer2 === selectedPlayer1){
+        try{
+            selectedPlayer2 = eval(params.selectedPlayer2 + "1");
+        }
+        catch(err){
+            console.log("no separate player 2 copy for " + params.selectedPlayer2);
+        }
+    }
     isDay = params.isDay;
     omegaOn = params.omegaOn;
     selectedStageDat = eval(params.stage);
@@ -87,7 +97,7 @@ function setDevParams(){
 }
 
 function checkAnyButton(){
-    if(pressedButtons1.length > 0 || pressedButtons2.length > 0){
+    if(anyButtonPressed(pressedButtons1) || anyButtonPressed(pressedButtons2)){
         titleClicked = true;
     }
 }

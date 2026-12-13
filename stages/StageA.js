@@ -2,7 +2,7 @@ var stageA = {
     init: function(){
         var keys = Object.keys(stageProto);
         for(var i = 0; i < keys.length; i++){
-            this[keys[i]] = charProto[keys[i]];
+            this[keys[i]] = stageProto[keys[i]];
         }
 
         //THESE VARIABLES NEED TO BE INIT FIRST FOR SOME REASON/
@@ -28,7 +28,7 @@ var stageA = {
         this.timer =  0,
         this.timerLast = 0,
         this.timerIncrement = 0,
-        this.maxTim = 180,
+        this.maxTime = 180,
 
         this.minimumY = -80,
         this.maximumY = 280,
@@ -40,6 +40,7 @@ var stageA = {
         this.player2SpawnX = 10;
         this.player2SpawnY = 10;
         this.player2SpawnZ = 0;
+        this.resultShown = false;
         this.createScene();
         if(omegaOn){
             this.populateOmega();
@@ -56,7 +57,7 @@ var stageA = {
         this.player2.setSpawn();
         this.player2.isPlayer1 = false;
         createPlayer1(this.player1SpawnX, this.player1SpawnY, this.player1SpawnZ, this);
-        createPlayer2(this.player2SpawnX, this.player2SpawnX, this.player2SpawnZ, this);
+        createPlayer2(this.player2SpawnX, this.player2SpawnY, this.player2SpawnZ, this);
 
 
         this.player1.otherPlayer = this.player2;
@@ -190,12 +191,16 @@ var stageA = {
             //rotateSnow();
             if(this.maxTime - Math.floor(this.timer/60) == 0){
                 roundOver = true;
-                roundOver = true;
             }
         }
         //Player x and y checks
 
         for(let i =0; i<stage.players.length; i++){
+            //just respawned players can't be knocked out again right away
+            if(stage.players[i].respawnGuard > 0){
+              stage.players[i].respawnGuard -= 1;
+              continue;
+            }
             if(stage.players[i].y >= stage.maximumY || stage.players[i].y <= stage.minimumY ||
               stage.players[i].x >= stage.maximumX || stage.players[i].x <= stage.minimumX){
 
@@ -206,6 +211,7 @@ var stageA = {
               stage.players[i].stock -=1;
               stage.players[i].percentage = 0;
               stage.players[i].isHit = false;
+              stage.players[i].respawnGuard = 60;
             }
         }
 
@@ -218,10 +224,11 @@ var stageA = {
           stockString2+="<i class='fas fa-heart' style='color:violet'></i> "
         }
 
+        var color;
         for(var i = 0; i < this.players.length; i++){
           if(this.players[i].percentage < 40){
             if(isDay){
-              color = "black:"
+              color = "black"
             }
             else{
               color = "white";
@@ -239,11 +246,11 @@ var stageA = {
 
 
           if(i == 0){
-            player1Box.innerHTML = "<div id = 'player1Name'>"+this.player1.name+ "</div>" + "<div id = 'player1Stock'"+
+            player1Box.innerHTML = "<div id = 'player1Name'>"+this.player1.name+ "</div>" + "<div id = 'player1Stock'>"+
                                       stockString1+"</div>" + "<div id ='player1Percent' style = 'color: "+color+";'>"+this.player1.percentage +"%</div>";
           }
           else{
-            player2Box.innerHTML = "<div id = 'player2Name'>"+this.player2.name+ "</div>" + "<div id = 'player2Stock'"+
+            player2Box.innerHTML = "<div id = 'player2Name'>"+this.player2.name+ "</div>" + "<div id = 'player2Stock'>"+
                                       stockString2+"</div>" + "<div id ='player2Percent' style = 'color: "+color+";'>"+this.player2.percentage +"%</div>";
           }
 
@@ -253,10 +260,10 @@ var stageA = {
 
         if(this.player1.stock == 0 || this.player2.stock == 0){
             roundOver = true;
-            roundOver = true;
         }
 
-        if(roundOver){
+        if(roundOver && !this.resultShown){
+            this.resultShown = true;
             this.player1.canMove = false;
             this.player2.canMove = false;
             if(this.player1.stock > this.player2.stock){
@@ -281,10 +288,10 @@ var stageA = {
         var container = document.getElementById("container");
         var timerBox = document.createElement("div");
         timerBox.id = "timerBox";
+        this.maxTime = 3;
         timerBox.innerHTML = "Time: " +((this.maxTime)- Math.floor(this.timer/60));
         container.appendChild(timerBox);
         countDown = true;
-        this.maxTime = 3;
 
         var player1Box = document.createElement("div");
         player1Box.id = "player1Box";

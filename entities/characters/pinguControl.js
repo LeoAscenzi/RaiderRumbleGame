@@ -15,6 +15,14 @@ var pingu = {
         for(var i = 0; i < keys.length; i++){
             this[keys[i]] = charProto[keys[i]];
         }
+        //fresh meshes and attack state every match (these objects are reused between matches)
+        this.model = createPinguMesh(0,0,0);
+        this.secondary = createPinguMesh(0,0,0);
+        this.hitBox = createPinguBounding(0,0,0);
+        this.canAAttack.fill(true);
+        this.canBAttack.fill(true);
+        this.hitByA.fill(false);
+        this.hitByB.fill(false);
 
         this.name = "Pingu";
         stage.scene.add(this.secondary);
@@ -25,8 +33,8 @@ var pingu = {
         this.heldKeys = {up: false, down: false, left: false, right: false, attack1: false,
         attack2: false}
 
-        this.basicAttackObj = pinguBasic;
-        this.specialAttackObj = pinguSpecial;
+        this.basicAttackObj = Object.assign({}, pinguBasic);
+        this.specialAttackObj = Object.assign({}, pinguSpecial);
 
 
     },
@@ -119,9 +127,7 @@ var pingu = {
         this.y += this.yVel;
 
         if(Math.abs(this.xVel) > 5.5 || Math.abs(this.yVel) > 5.5){
-          var trail = this.model.clone();
-          stage.scene.add(trail);
-          setTimeout(function(){stage.scene.remove(trail)}, 50);
+          spawnTrail(this.model);
         }
 
         //other held keys
@@ -293,28 +299,28 @@ var pingu = {
 
           // HITBOX CHECK GOES HERE
           if(this.facingL){
-            var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(A,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
             }
           }
           else{
-            var bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.leftArm);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(A,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -370,14 +376,14 @@ var pingu = {
             }
           }
 
-          var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(FA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -425,28 +431,28 @@ var pingu = {
 
           // HITBOX CHECK GOES HERE
           if(this.facingL){
-            var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(BA,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
             }
           }
           else{
-            var bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.leftArm);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(BA,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -480,23 +486,23 @@ var pingu = {
           this.model.torso.leftLeg.rotation.x = c*Math.sin(0.5*this.basicAttackFrames);
 
 
-          var bbox1 = new THREE.BoxHelper(this.model.torso.rightLeg, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox1);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightLeg);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(DA,"A");
           }
-          var bbox2 = new THREE.BoxHelper(this.model.torso.leftLeg, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox2);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.leftLeg);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(DA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox1 = new THREE.BoxHelper(this.model.torso.rightLeg, 0xff0000);
             stage.scene.add(bbox1);
             setTimeout(function(){bbox1.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox1);}, 50);
+            let bbox2 = new THREE.BoxHelper(this.model.torso.leftLeg, 0xff0000);
             stage.scene.add(bbox2);
             setTimeout(function(){bbox2.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox2);}, 50);
@@ -538,13 +544,13 @@ var pingu = {
 
 
 
-          var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(UA,"A");
           }
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -581,14 +587,14 @@ var pingu = {
           this.model.torso.rightArm.rotation.z += 0.1;
 
 
-          var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(NA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -613,14 +619,14 @@ var pingu = {
 
           dabbing(ATTACK, this.model);
 
-          var bbox = new THREE.BoxHelper(this.model, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(S,"B");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -661,14 +667,14 @@ var pingu = {
 
         dabbing(ATTACK, this.secondary);
 
-        var bbox = new THREE.BoxHelper(this.secondary, 0xff0000)
-        this.attackbbox = new THREE.Box3().setFromObject(bbox);
+        this.attackbbox = new THREE.Box3().setFromObject(this.secondary);
 
         if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
           this.checkHit(SS,"B");
         }
 
         if(hitBoxesOn){
+          let bbox = new THREE.BoxHelper(this.secondary, 0xff0000);
           stage.scene.add(bbox);
           setTimeout(function(){bbox.geometry.dispose();}, 50);
           setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -702,14 +708,14 @@ var pingu = {
           setTimeout(function(){boxH1.geometry.dispose()}, 50);
 
 
-          var bbox = new THREE.BoxHelper(this.model, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(US,"B");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -736,11 +742,10 @@ var pingu = {
 
 
           // var heartPart = particles.particlePalette.heartPiece;
-          heartHelper(this.hearts, true, this.x, this.y, this.z);
+          heartHelper(this, this.hearts, true, this.x, this.y, this.z);
 
           this.model.scale.set(c*2.5,c*2.5,1);
-          var bbox = new THREE.BoxHelper(this.model, 0xff0000);
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model);
           this.model.scale.set(1,1,1);
 
           // this.attackbbox.min.x-=50;
@@ -751,13 +756,14 @@ var pingu = {
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
           }
 
           if(this.basicAttackFrames <= 0){
-              heartHelper(this.hearts, false, stage.maximumX +300, stage.maximumY+300, 0);
+              heartHelper(this, this.hearts, false, stage.maximumX +300, stage.maximumY+300, 0);
               this.basicAttackFrames = 25;
               this.model.torso.rightArm.rotation.y = 0;
               this.model.torso.rightArm.rightHand.sword.rotation.set(0,0,0.6);
@@ -952,14 +958,17 @@ var pingu = {
 
     },
   checkHit: function(attackType, moveType){
+      if(this.otherPlayer.respawnGuard > 0){
+        return;
+      }
     //recieves the call from the animation code and the hitbox produced during,
     //animation, checks what type of move it's hit by, calculates damage and then
     //ccalls the function that does knockback
     if(moveType == "A"){
       if(!this.otherPlayer.hitByA[attackType]){
-        damageToDeal = this.basicAttackObj.damage[attackType];
-        angleToApply = this.basicAttackObj.launchAngle[attackType];
-        tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType],this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback);
+        var damageToDeal = this.basicAttackObj.damage[attackType];
+        var angleToApply = this.basicAttackObj.launchAngle[attackType];
+        var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType],this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback);
 
         this.otherPlayer.isHit = true;
         if(this.isPlayer1){
@@ -977,9 +986,9 @@ var pingu = {
     }
     else{
       if(!this.otherPlayer.hitByB[attackType]){
-        damageToDeal = this.specialAttackObj.damage[attackType];
-        angleToApply = this.specialAttackObj.launchAngle[attackType];
-        tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType],this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback);
+        var damageToDeal = this.specialAttackObj.damage[attackType];
+        var angleToApply = this.specialAttackObj.launchAngle[attackType];
+        var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType],this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback);
 
         this.otherPlayer.isHit = true;
         if(this.isPlayer1){
@@ -1049,6 +1058,14 @@ var pingu1 = {
         for(var i = 0; i < keys.length; i++){
             this[keys[i]] = charProto[keys[i]];
         }
+        //fresh meshes and attack state every match (these objects are reused between matches)
+        this.model = createPinguMesh(0,0,0);
+        this.secondary = createPinguMesh(0,0,0);
+        this.hitBox = createPinguBounding(0,0,0);
+        this.canAAttack.fill(true);
+        this.canBAttack.fill(true);
+        this.hitByA.fill(false);
+        this.hitByB.fill(false);
 
         this.name = "Pingu";
         stage.scene.add(this.secondary);
@@ -1059,8 +1076,8 @@ var pingu1 = {
         this.heldKeys = {up: false, down: false, left: false, right: false, attack1: false,
         attack2: false}
 
-        this.basicAttackObj = pinguBasic;
-        this.specialAttackObj = pinguSpecial;
+        this.basicAttackObj = Object.assign({}, pinguBasic);
+        this.specialAttackObj = Object.assign({}, pinguSpecial);
 
 
     },
@@ -1153,9 +1170,7 @@ var pingu1 = {
         this.y += this.yVel;
 
         if(Math.abs(this.xVel) > 5.5 || Math.abs(this.yVel) > 5.5){
-          var trail = this.model.clone();
-          stage.scene.add(trail);
-          setTimeout(function(){stage.scene.remove(trail)}, 50);
+          spawnTrail(this.model);
         }
 
         //other held keys
@@ -1327,28 +1342,28 @@ var pingu1 = {
 
           // HITBOX CHECK GOES HERE
           if(this.facingL){
-            var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(A,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
             }
           }
           else{
-            var bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.leftArm);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(A,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1404,14 +1419,14 @@ var pingu1 = {
             }
           }
 
-          var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(FA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1459,28 +1474,28 @@ var pingu1 = {
 
           // HITBOX CHECK GOES HERE
           if(this.facingL){
-            var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(BA,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
             }
           }
           else{
-            var bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.leftArm);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(BA,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1514,23 +1529,23 @@ var pingu1 = {
           this.model.torso.leftLeg.rotation.x = c*Math.sin(0.5*this.basicAttackFrames);
 
 
-          var bbox1 = new THREE.BoxHelper(this.model.torso.rightLeg, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox1);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightLeg);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(DA,"A");
           }
-          var bbox2 = new THREE.BoxHelper(this.model.torso.leftLeg, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox2);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.leftLeg);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(DA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox1 = new THREE.BoxHelper(this.model.torso.rightLeg, 0xff0000);
             stage.scene.add(bbox1);
             setTimeout(function(){bbox1.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox1);}, 50);
+            let bbox2 = new THREE.BoxHelper(this.model.torso.leftLeg, 0xff0000);
             stage.scene.add(bbox2);
             setTimeout(function(){bbox2.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox2);}, 50);
@@ -1572,13 +1587,13 @@ var pingu1 = {
 
 
 
-          var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(UA,"A");
           }
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1615,14 +1630,14 @@ var pingu1 = {
           this.model.torso.rightArm.rotation.z += 0.1;
 
 
-          var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.sword);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(NA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.sword, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1647,14 +1662,14 @@ var pingu1 = {
 
           dabbing(ATTACK, this.model);
 
-          var bbox = new THREE.BoxHelper(this.model, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(S,"B");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1695,14 +1710,14 @@ var pingu1 = {
 
         dabbing(ATTACK, this.secondary);
 
-        var bbox = new THREE.BoxHelper(this.secondary, 0xff0000)
-        this.attackbbox = new THREE.Box3().setFromObject(bbox);
+        this.attackbbox = new THREE.Box3().setFromObject(this.secondary);
 
         if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
           this.checkHit(SS,"B");
         }
 
         if(hitBoxesOn){
+          let bbox = new THREE.BoxHelper(this.secondary, 0xff0000);
           stage.scene.add(bbox);
           setTimeout(function(){bbox.geometry.dispose();}, 50);
           setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1736,14 +1751,14 @@ var pingu1 = {
           setTimeout(function(){boxH1.geometry.dispose()}, 50);
 
 
-          var bbox = new THREE.BoxHelper(this.model, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(US,"B");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1770,11 +1785,10 @@ var pingu1 = {
 
 
           // var heartPart = particles.particlePalette.heartPiece;
-          heartHelper(this.hearts, true, this.x, this.y, this.z);
+          heartHelper(this, this.hearts, true, this.x, this.y, this.z);
 
           this.model.scale.set(c*2.5,c*2.5,1);
-          var bbox = new THREE.BoxHelper(this.model, 0xff0000);
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model);
           this.model.scale.set(1,1,1);
 
           // this.attackbbox.min.x-=50;
@@ -1785,13 +1799,14 @@ var pingu1 = {
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
           }
 
           if(this.basicAttackFrames <= 0){
-              heartHelper(this.hearts, false, stage.maximumX +300, stage.maximumY+300, 0);
+              heartHelper(this, this.hearts, false, stage.maximumX +300, stage.maximumY+300, 0);
               this.basicAttackFrames = 25;
               this.model.torso.rightArm.rotation.y = 0;
               this.model.torso.rightArm.rightHand.sword.rotation.set(0,0,0.6);
@@ -1986,14 +2001,17 @@ var pingu1 = {
 
     },
   checkHit: function(attackType, moveType){
+      if(this.otherPlayer.respawnGuard > 0){
+        return;
+      }
     //recieves the call from the animation code and the hitbox produced during,
     //animation, checks what type of move it's hit by, calculates damage and then
     //ccalls the function that does knockback
     if(moveType == "A"){
       if(!this.otherPlayer.hitByA[attackType]){
-        damageToDeal = this.basicAttackObj.damage[attackType];
-        angleToApply = this.basicAttackObj.launchAngle[attackType];
-        tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType],this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback);
+        var damageToDeal = this.basicAttackObj.damage[attackType];
+        var angleToApply = this.basicAttackObj.launchAngle[attackType];
+        var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType],this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback);
 
         this.otherPlayer.isHit = true;
         if(this.isPlayer1){
@@ -2011,9 +2029,9 @@ var pingu1 = {
     }
     else{
       if(!this.otherPlayer.hitByB[attackType]){
-        damageToDeal = this.specialAttackObj.damage[attackType];
-        angleToApply = this.specialAttackObj.launchAngle[attackType];
-        tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType],this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback);
+        var damageToDeal = this.specialAttackObj.damage[attackType];
+        var angleToApply = this.specialAttackObj.launchAngle[attackType];
+        var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType],this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback);
 
         this.otherPlayer.isHit = true;
         if(this.isPlayer1){
@@ -2112,12 +2130,13 @@ function createHearts(stage, x, y, z) {
 
 }
 
-function heartHelper(heartsArr, show, x, y, z) {
+//player is the Pingu doing the move (pingu or pingu1), not always the global pingu
+function heartHelper(player, heartsArr, show, x, y, z) {
         var d = 2.5;
         z  = z+8
         y = y-3.4;
-        var ti = pingu.basicAttackFrames;
-        var tf = pingu.specialAttackObj.attackFrames[DS];
+        var ti = player.basicAttackFrames;
+        var tf = player.specialAttackObj.attackFrames[DS];
         var c = (tf-ti)/tf;
 
         if(show){

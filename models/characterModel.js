@@ -1,4 +1,4 @@
-var Colors = {
+var CharColors = {
     black:0x222222,
     red:0xff1100,
     grey: 0xb0a896,
@@ -25,7 +25,7 @@ function createBasicCharacterMesh(x, y, z) {
 // BACKGROUND REMOVE LATER
   var geomBox = new THREE.BoxGeometry(10, 10, 0.2, 1, 1, 1);
   var matBox  = new THREE.MeshPhongMaterial(
-                             { color : Colors.grey})
+                             { color : CharColors.grey})
 
   var box = new THREE.Mesh(geomBox, matBox);
 
@@ -37,7 +37,7 @@ function createBasicCharacterMesh(x, y, z) {
   this.mesh.hat = new THREE.Object3D();
   var hatBox = new THREE.BoxGeometry(6.5,2.5,6.5, 1,1,1);
   var hatMat = new THREE.MeshPhongMaterial(
-                             { color : Colors.colgateMaroon});
+                             { color : CharColors.colgateMaroon});
 
   var hatBase = new THREE.Mesh(hatBox, hatMat);
 
@@ -46,7 +46,7 @@ function createBasicCharacterMesh(x, y, z) {
   this.mesh.hat.hatMiddle = new THREE.Object3D();
   var hatMiddleBox = new THREE.BoxGeometry(3,2.5,6.5, 1,1,1);
   var hatMiddleMat = new THREE.MeshPhongMaterial(
-                             { color : Colors.colgateMaroon});
+                             { color : CharColors.colgateMaroon});
 
   var hatMiddleBase = new THREE.Mesh(hatMiddleBox, hatMiddleMat);
   this.mesh.hat.hatMiddle.add(hatMiddleBase);
@@ -60,7 +60,7 @@ function createBasicCharacterMesh(x, y, z) {
 
   var headBox = new THREE.BoxGeometry(6,6,6, 1,1,1);
   var headMat = new THREE.MeshPhongMaterial(
-                            { color : Colors.grey});
+                            { color : CharColors.grey});
 
   var headTop = new THREE.Mesh(headBox, headMat);
   this.mesh.head.add(headTop);
@@ -71,7 +71,7 @@ function createBasicCharacterMesh(x, y, z) {
 
   var eyeBox = new THREE.BoxGeometry(1,1.5,0.8, 1,1,1);
   var eyeMat = new THREE.MeshPhongMaterial(
-                            { color : Colors.black});
+                            { color : CharColors.black});
 
   //add eyemesh to eye object
   var lefteye = new THREE.Mesh(eyeBox, eyeMat);
@@ -89,7 +89,7 @@ function createBasicCharacterMesh(x, y, z) {
 
   var torsoBox = new THREE.BoxGeometry(6,4,2, 1,1,1);
   var torsoMat = new THREE.MeshPhongMaterial(
-                             { color : Colors.colgateMaroon});
+                             { color : CharColors.colgateMaroon});
 
   var shirt = new THREE.Mesh(torsoBox, torsoMat);
   this.mesh.torso.add(shirt);
@@ -101,7 +101,7 @@ function createBasicCharacterMesh(x, y, z) {
   //create the arm
   this.mesh.torso.rightArm = new THREE.Object3D();
   var armBox = new THREE.BoxGeometry(2,3,2, 1,1,1);
-  var armMat = new THREE.MeshPhongMaterial({ color: Colors.colgateMaroon});
+  var armMat = new THREE.MeshPhongMaterial({ color: CharColors.colgateMaroon});
 
   var rightarm = new THREE.Mesh(armBox, armMat);
   this.mesh.torso.rightArm.add(rightarm);
@@ -111,7 +111,7 @@ function createBasicCharacterMesh(x, y, z) {
   //create the hand
   this.mesh.torso.rightArm.rightHand = new THREE.Object3D();
   var handBox = new THREE.BoxGeometry(2,1,2, 1,1,1);
-  var handMat = new THREE.MeshPhongMaterial({ color: Colors.black});
+  var handMat = new THREE.MeshPhongMaterial({ color: CharColors.black});
 
   var righthand = new THREE.Mesh(handBox, handMat);
 
@@ -134,7 +134,7 @@ function createBasicCharacterMesh(x, y, z) {
   //create the coin in his hand
   this.mesh.torso.rightArm.rightHand.coin = new THREE.Object3D();
   var coinBox = new THREE.CylinderGeometry(2,2,1, 19);
-  // var coinMat = new THREE.MeshPhongMaterial({ color: Colors.coinColor, map: new THREE.TextureLoader().load('images/slicesToken.jpg')});//load('images/slicesToken.jpg')});'images/flourSaltLogo.png'
+  // var coinMat = new THREE.MeshPhongMaterial({ color: CharColors.coinColor, map: new THREE.TextureLoader().load('images/slicesToken.jpg')});//load('images/slicesToken.jpg')});'images/flourSaltLogo.png'
 
   var coinBase = new THREE.Mesh(coinBox, slicesMat);
   this.mesh.torso.rightArm.rightHand.coin.add(coinBase);
@@ -144,7 +144,7 @@ function createBasicCharacterMesh(x, y, z) {
 
   // this.mesh.torso.rightArm.rightHand.backupCoin = new THREE.Object3D();
   // var bcoinBox = new THREE.CylinderGeometry(2,2,1, 19);
-  // var bcoinMat = new THREE.MeshPhongMaterial({ color: Colors.coinColor});
+  // var bcoinMat = new THREE.MeshPhongMaterial({ color: CharColors.coinColor});
   //
   // var bcoinBase = new THREE.Mesh(bcoinBox, bcoinMat);
   // this.mesh.torso.rightArm.rightHand.backupCoin.add(bcoinBase);
@@ -155,7 +155,7 @@ function createBasicCharacterMesh(x, y, z) {
   //legs added to base of torso
   var legBox = new THREE.BoxGeometry(2.25, 2.75, 1.9, 1, 1,1);
   var legMat = new THREE.MeshPhongMaterial(
-                             { color : Colors.black});
+                             { color : CharColors.black});
 
   this.mesh.torso.rightLeg = new THREE.Mesh(legBox, legMat);
   this.mesh.torso.add(this.mesh.torso.rightLeg);
@@ -182,7 +182,7 @@ function createCoinMesh(x, y, z, model){
 
   this.mesh.torso.rightArm.rightHand.coin = new THREE.Object3D();
   var coinBox = new THREE.CylinderGeometry(2,2,1, 19);
-  var coinMat = new THREE.MeshPhongMaterial({ color: Colors.coinColor});
+  var coinMat = new THREE.MeshPhongMaterial({ color: CharColors.coinColor});
 
   var coinBase = new THREE.Mesh(coinBox, coinMat);
   this.mesh.torso.rightArm.rightHand.coin.add(coinBase);
@@ -198,7 +198,7 @@ function createPinguMesh(x, y, z) {
 // BACKGROUND REMOVE LATER
   var geomBox = new THREE.BoxGeometry(10, 10, 0.2, 1, 1, 1);
   var matBox  = new THREE.MeshPhongMaterial(
-                             { color : Colors.grey})
+                             { color : CharColors.grey})
 
 
   var box = new THREE.Mesh(geomBox, matBox);
@@ -211,9 +211,9 @@ function createPinguMesh(x, y, z) {
   this.mesh.hat = new THREE.Object3D();
   var hatBox = new THREE.BoxGeometry(5.2,1.5,5.2, 1,1,1);
 
-  var colorsOfFacesOfHat = [new THREE.MeshPhongMaterial({ color : Colors.pinguBlue}), new THREE.MeshPhongMaterial({ color : Colors.pinguBlue}),
-      new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}), new THREE.MeshPhongMaterial({ color : Colors.pinguBlue}),
-      new THREE.MeshPhongMaterial({ color : Colors.pinguBlue}), new THREE.MeshPhongMaterial({ color : Colors.pinguBlue})];
+  var colorsOfFacesOfHat = [new THREE.MeshPhongMaterial({ color : CharColors.pinguBlue}), new THREE.MeshPhongMaterial({ color : CharColors.pinguBlue}),
+      new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}), new THREE.MeshPhongMaterial({ color : CharColors.pinguBlue}),
+      new THREE.MeshPhongMaterial({ color : CharColors.pinguBlue}), new THREE.MeshPhongMaterial({ color : CharColors.pinguBlue})];
 
   var hatBase = new THREE.Mesh(hatBox, colorsOfFacesOfHat);
 
@@ -223,7 +223,7 @@ function createPinguMesh(x, y, z) {
 
   var hatTailBox = new THREE.BoxGeometry(2,2,2, 1,1,1);
   var hatTailMat = new THREE.MeshPhongMaterial(
-                            { color : Colors.pinguBlue});
+                            { color : CharColors.pinguBlue});
 
    var hatTailBase = new THREE.Mesh(hatTailBox, hatTailMat);
    this.mesh.hat.tail.add(hatTailBase);
@@ -232,7 +232,7 @@ function createPinguMesh(x, y, z) {
 
    var ribbonBox = new THREE.BoxGeometry(1.5,1.5,3, 1,1,1);
    var ribbonMat = new THREE.MeshPhongMaterial(
-                             { color : Colors.pinguBlue});
+                             { color : CharColors.pinguBlue});
 
     var firstRibbonBase = new THREE.Mesh(ribbonBox, ribbonMat);
     this.mesh.hat.tail.firstRibbon.add(firstRibbonBase);
@@ -249,11 +249,11 @@ function createPinguMesh(x, y, z) {
 
   var headBox = new THREE.BoxGeometry(5,3.5,5, 1,1,1);
   var headMat = new THREE.MeshPhongMaterial(
-                            { color : Colors.pinguGray});
+                            { color : CharColors.pinguGray});
 
-  var colorsOfFacesOfHead = [new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}), new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}),
-                              new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}), new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}),
-                             new THREE.MeshPhongMaterial({ color : Colors.pinguGray}), new THREE.MeshPhongMaterial({ color : Colors.pinguBlack})];
+  var colorsOfFacesOfHead = [new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}), new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}),
+                              new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}), new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}),
+                             new THREE.MeshPhongMaterial({ color : CharColors.pinguGray}), new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack})];
 
   var headTop = new THREE.Mesh(headBox, colorsOfFacesOfHead);
   this.mesh.head.add(headTop);
@@ -264,7 +264,7 @@ function createPinguMesh(x, y, z) {
 
   var eyeBox = new THREE.BoxGeometry(1,1.5,0.5, 1,1,1);
   var eyeMat = new THREE.MeshPhongMaterial(
-                            { color : Colors.black});
+                            { color : CharColors.black});
 
   //add eyemesh to eye object
   var lefteye = new THREE.Mesh(eyeBox, eyeMat);
@@ -280,7 +280,7 @@ function createPinguMesh(x, y, z) {
   this.mesh.head.beak = new THREE.Object3D();
   var beakBox = new THREE.ConeGeometry(1,2,5);
   var beakMat = new THREE.MeshPhongMaterial(
-                            { color : Colors.pinguOrange});
+                            { color : CharColors.pinguOrange});
   var beakBase = new THREE.Mesh(beakBox, beakMat);
 
   this.mesh.head.beak.add(beakBase);
@@ -294,14 +294,14 @@ function createPinguMesh(x, y, z) {
 
   var torsoBox = new THREE.BoxGeometry(6,6,6, 1,1,1);
   var torsoMat = new THREE.MeshPhongMaterial(
-                             { color : Colors.pinguGray});
+                             { color : CharColors.pinguGray});
 
-  var colorsOfFacesOfTorso = [new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}),
-                                new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}),
-                                new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}),
-                                new THREE.MeshPhongMaterial({ color : Colors.pinguBlack}),
-                               new THREE.MeshPhongMaterial({ color : Colors.pinguGray}),
-                               new THREE.MeshPhongMaterial({ color : Colors.pinguBlack})];
+  var colorsOfFacesOfTorso = [new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}),
+                                new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}),
+                                new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}),
+                                new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack}),
+                               new THREE.MeshPhongMaterial({ color : CharColors.pinguGray}),
+                               new THREE.MeshPhongMaterial({ color : CharColors.pinguBlack})];
 
   var shirt = new THREE.Mesh(torsoBox, colorsOfFacesOfTorso);
   this.mesh.torso.add(shirt);
@@ -312,7 +312,7 @@ function createPinguMesh(x, y, z) {
   //create the arm
   this.mesh.torso.rightArm = new THREE.Object3D();
   var armBox = new THREE.BoxGeometry(1.5,3,2, 1,1,1);
-  var armMat = new THREE.MeshPhongMaterial({ color: Colors.pinguBlack});
+  var armMat = new THREE.MeshPhongMaterial({ color: CharColors.pinguBlack});
 
   var rightarm = new THREE.Mesh(armBox, armMat);
   this.mesh.torso.rightArm.add(rightarm);
@@ -322,7 +322,7 @@ function createPinguMesh(x, y, z) {
   //create the hand
   this.mesh.torso.rightArm.rightHand = new THREE.Object3D();
   var handBox = new THREE.BoxGeometry(1.5,1,2, 1,1,1);
-  var handMat = new THREE.MeshPhongMaterial({ color: Colors.pinguBlack});
+  var handMat = new THREE.MeshPhongMaterial({ color: CharColors.pinguBlack});
 
   var righthand = new THREE.Mesh(handBox, handMat);
 
@@ -344,14 +344,14 @@ function createPinguMesh(x, y, z) {
 
   this.mesh.torso.rightArm.rightHand.sword = new THREE.Object3D();
   var swordBaseBox = new THREE.BoxGeometry(2,1,2,1,1,1);
-  var swordBaseMat = new THREE.MeshPhongMaterial({ color: Colors.pinguBrown});
+  var swordBaseMat = new THREE.MeshPhongMaterial({ color: CharColors.pinguBrown});
   var swordBase = new THREE.Mesh(swordBaseBox, swordBaseMat);
 
   this.mesh.torso.rightArm.rightHand.sword.add(swordBase);
 
   this.mesh.torso.rightArm.rightHand.sword.swordTop = new THREE.Object3D();
   var swordTopBox = new THREE.BoxGeometry(1.5,5,1.5,1,1,1);
-  var swordTopMat = new THREE.MeshPhongMaterial({ color: Colors.pinguBrown});
+  var swordTopMat = new THREE.MeshPhongMaterial({ color: CharColors.pinguBrown});
   var swordTopBase = new THREE.Mesh(swordTopBox, swordTopMat);
 
   this.mesh.torso.rightArm.rightHand.sword.swordTop.add(swordTopBase);
@@ -364,7 +364,7 @@ function createPinguMesh(x, y, z) {
   //legs added to base of torso
   var legBox = new THREE.BoxGeometry(2.25, 1, 3, 1, 1,1);
   var legMat = new THREE.MeshPhongMaterial(
-                             { color : Colors.pinguOrange});
+                             { color : CharColors.pinguOrange});
 
   this.mesh.torso.rightLeg = new THREE.Mesh(legBox, legMat);
   this.mesh.torso.add(this.mesh.torso.rightLeg);
@@ -396,7 +396,7 @@ function createBasicCharacterBounding(x,y,z){
 	  // Create the Cabin
   var geomBox = new THREE.BoxGeometry(12, 16, 10, 1, 1, 1);
   var matBox  = new THREE.MeshPhongMaterial(
-                             { color : Colors.red,wireframe: true});
+                             { color : CharColors.red,wireframe: true});
 
   var box = new THREE.Mesh(geomBox, matBox);
 
@@ -415,7 +415,7 @@ function createPinguBounding(x,y,z){
 	  // Create the Cabin
   var geomBox = new THREE.BoxGeometry(12, 12, 10, 1, 1, 1);
   var matBox  = new THREE.MeshPhongMaterial(
-                             { color : Colors.red,wireframe: true});
+                             { color : CharColors.red,wireframe: true});
 
   var box = new THREE.Mesh(geomBox, matBox);
 

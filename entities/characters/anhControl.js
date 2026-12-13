@@ -13,6 +13,13 @@ var anh = {
         for(var i = 0; i < keys.length; i++){
             this[keys[i]] = charProto[keys[i]];
         }
+        //fresh meshes and attack state every match (these objects are reused between matches)
+        this.model = createAnhMesh(0,0,0);
+        this.hitBox = createBasicCharacterBounding(0,0,0);
+        this.canAAttack.fill(true);
+        this.canBAttack.fill(true);
+        this.hitByA.fill(false);
+        this.hitByB.fill(false);
         //spawn location
         this.name = "Anh"
 
@@ -22,8 +29,8 @@ var anh = {
         this.heldKeys = {up: false, down: false, left: false, right: false, attack1: false,
         attack2: false}
 
-        this.basicAttackObj = anhBasic;
-        this.specialAttackObj = anhSpecial;
+        this.basicAttackObj = Object.assign({}, anhBasic);
+        this.specialAttackObj = Object.assign({}, anhSpecial);
         this.damageDeal = 0;
 
         this.maxJumpCt = 4;
@@ -126,9 +133,7 @@ var anh = {
         this.y += this.yVel;
 
         if(Math.abs(this.xVel) > 5.5 || Math.abs(this.yVel) > 5.5){
-          var trail = this.model.clone();
-          stage.scene.add(trail);
-          setTimeout(function(){stage.scene.remove(trail)}, 50);
+          spawnTrail(this.model);
         }
         //other held keys
         if(this.heldKeys.up && this.heldKeys.attack2 && this.canRecover && !this.isRecover){
@@ -574,14 +579,17 @@ var anh = {
 
     },
     checkHit: function(attackType, moveType){
+      if(this.otherPlayer.respawnGuard > 0){
+        return;
+      }
       //recieves the call from the animation code and the hitbox produced during,
       //animation, checks what type of move it's hit by, calculates damage and then
       //ccalls the function that does knockback
       if(moveType == "A"){
         if(!this.otherPlayer.hitByA[attackType]){
-          damageToDeal = this.basicAttackObj.damage[attackType];
-          angleToApply = this.basicAttackObj.launchAngle[attackType];
-          tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType],this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback);
+          var damageToDeal = this.basicAttackObj.damage[attackType];
+          var angleToApply = this.basicAttackObj.launchAngle[attackType];
+          var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType],this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback);
 
           this.otherPlayer.isHit = true;
           if(this.isPlayer1){
@@ -599,9 +607,9 @@ var anh = {
       }
       else{
         if(!this.otherPlayer.hitByB[attackType]){
-          damageToDeal = this.specialAttackObj.damage[attackType];
-          angleToApply = this.specialAttackObj.launchAngle[attackType];
-          tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType],this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback);
+          var damageToDeal = this.specialAttackObj.damage[attackType];
+          var angleToApply = this.specialAttackObj.launchAngle[attackType];
+          var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType],this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback);
 
           this.otherPlayer.isHit = true;
           if(this.isPlayer1){
@@ -671,6 +679,13 @@ var anh1 = {
         for(var i = 0; i < keys.length; i++){
             this[keys[i]] = charProto[keys[i]];
         }
+        //fresh meshes and attack state every match (these objects are reused between matches)
+        this.model = createAnhMesh(0,0,0);
+        this.hitBox = createBasicCharacterBounding(0,0,0);
+        this.canAAttack.fill(true);
+        this.canBAttack.fill(true);
+        this.hitByA.fill(false);
+        this.hitByB.fill(false);
         //spawn location
         this.name = "Anh"
 
@@ -680,8 +695,8 @@ var anh1 = {
         this.heldKeys = {up: false, down: false, left: false, right: false, attack1: false,
         attack2: false}
 
-        this.basicAttackObj = anhBasic;
-        this.specialAttackObj = anhSpecial;
+        this.basicAttackObj = Object.assign({}, anhBasic);
+        this.specialAttackObj = Object.assign({}, anhSpecial);
         this.damageDeal = 0;
 
         this.maxJumpCt = 4;
@@ -784,9 +799,7 @@ var anh1 = {
         this.y += this.yVel;
 
         if(Math.abs(this.xVel) > 5.5 || Math.abs(this.yVel) > 5.5){
-          var trail = this.model.clone();
-          stage.scene.add(trail);
-          setTimeout(function(){stage.scene.remove(trail)}, 50);
+          spawnTrail(this.model);
         }
         //other held keys
         if(this.heldKeys.up && this.heldKeys.attack2 && this.canRecover && !this.isRecover){
@@ -1232,14 +1245,17 @@ var anh1 = {
 
     },
     checkHit: function(attackType, moveType){
+      if(this.otherPlayer.respawnGuard > 0){
+        return;
+      }
       //recieves the call from the animation code and the hitbox produced during,
       //animation, checks what type of move it's hit by, calculates damage and then
       //ccalls the function that does knockback
       if(moveType == "A"){
         if(!this.otherPlayer.hitByA[attackType]){
-          damageToDeal = this.basicAttackObj.damage[attackType];
-          angleToApply = this.basicAttackObj.launchAngle[attackType];
-          tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType],this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback);
+          var damageToDeal = this.basicAttackObj.damage[attackType];
+          var angleToApply = this.basicAttackObj.launchAngle[attackType];
+          var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType],this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback);
 
           this.otherPlayer.isHit = true;
           if(this.isPlayer1){
@@ -1257,9 +1273,9 @@ var anh1 = {
       }
       else{
         if(!this.otherPlayer.hitByB[attackType]){
-          damageToDeal = this.specialAttackObj.damage[attackType];
-          angleToApply = this.specialAttackObj.launchAngle[attackType];
-          tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType],this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback);
+          var damageToDeal = this.specialAttackObj.damage[attackType];
+          var angleToApply = this.specialAttackObj.launchAngle[attackType];
+          var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType],this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback);
 
           this.otherPlayer.isHit = true;
           if(this.isPlayer1){
@@ -1355,8 +1371,8 @@ function createZ(stage, x, y, z) {
     z18.position.x -= 2;
     z18.position.y += 6;
 
-    z2 = z1.clone();
-    z3 = z1.clone();
+    var z2 = z1.clone();
+    var z3 = z1.clone();
 
     z1.scale.set(0.3,0.3,0.3);
     zMesh.add(z1);
@@ -1424,8 +1440,8 @@ function createZ(stage, x, y, z) {
     z18.position.x -= 2;
     z18.position.y += 6;
 
-    z2 = z1.clone();
-    z3 = z1.clone();
+    var z2 = z1.clone();
+    var z3 = z1.clone();
 
     z1.scale.set(0.3,0.3,0.3);
     zMesh.add(z1);

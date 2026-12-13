@@ -15,6 +15,19 @@ function postGameLoop(){
 
 }
 
+//replaces a character's model with a newly built one in its default pose
+function resetPlayerModel(player){
+    if(player === raider || player === raider1){
+        player.model = createBasicCharacterMesh(0,0,0);
+    }
+    else if(player === pingu || player === pingu1){
+        player.model = createPinguMesh(0,0,0);
+    }
+    else if(player === anh || player === anh1){
+        player.model = createAnhMesh(0,0,0);
+    }
+}
+
 function buildPostGame(){
 
     inPostGame = true;
@@ -37,6 +50,9 @@ function buildPostGame(){
         playerStandMesh.position.y = 0;
         playerStandMesh.position.z = 0;
 
+        //swap in a fresh model so the end screen (and character select, which clones
+        //these models) never shows a pose left over from the match, e.g. Anh asleep
+        resetPlayerModel(stage.players[i]);
         postGameScene.add(stage.players[i].model);
         stage.players[i].model.position.set(-25+i*45, 10, 0);
 
@@ -114,6 +130,7 @@ function buildPostGame(){
 
 function playAgain(){
     //RESET ALL VARIABLES
+    var boxVar;
 
     boxVar = document.getElementById("lockInReady");
     if(boxVar != undefined){
@@ -139,8 +156,6 @@ function playAgain(){
     if(boxVar != undefined){
         boxVar.parentNode.removeChild(boxVar);
     }
-
-    p1WinMessage
 
     for(var i = 0; i < numPlayers; i++){
         boxVar = document.getElementById("p"+(i+1)+"Stats");

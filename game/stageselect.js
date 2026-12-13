@@ -3,6 +3,7 @@ var perssonBlock;
 var perssonTop;
 var tayLorBlock;
 var topMeshes = [];
+var fieldOfDreamsTop, taylorTop;
 var time = 0;
 //THIS IS THE STAGE SELECT LOOP
 function stageSelectLoop(){
@@ -49,9 +50,7 @@ function stageSelectLoop(){
       topMeshes =[];
 
 
-      var help = document.getElementById("myModal");
-      help.parentNode.removeChild(help);
-      
+      removeHelpModal();
       initializeWorld();
       var boxVar = document.getElementById("stageSelectBox");
       boxVar.parentNode.removeChild(boxVar);
@@ -192,7 +191,10 @@ function buildStageSelect(){
   if(helpOn){
     var container = document.getElementById("container");
     var modalDiv = document.createElement("div");
-    modalDiv.class = "modal";
+    modalDiv.className = "modal";
+    //.modal is display:none by default, which would hide the help box inside it
+    modalDiv.style.display = "block";
+    modalDiv.style.pointerEvents = "none";
     modalDiv.innerHTML = '<div class="modal-content" id = "myModal"><div class="modal-header"><h2>Stage Select Help</h2></div><div class="modal-body"><p>Click on a blue beacon to select a stage!</p>'+
                         '<p>Use up and down arrow to change time of day</p><p>Use right and left arrow to change map mode</p>'+
                         '<div class="modal-footer1" id = "closeButton"><h3>Close Help</h3></div>'+
@@ -203,6 +205,7 @@ function buildStageSelect(){
     var modal = document.getElementById("myModal");
 
     modal.style.display = "block";
+    modal.style.pointerEvents = "auto";
 
     var close = document.getElementById("closeButton");
     close.onclick = function(event) {

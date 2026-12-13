@@ -14,6 +14,14 @@ var raider = {
         for(var i = 0; i < keys.length; i++){
             this[keys[i]] = charProto[keys[i]];
         }
+        //fresh meshes and attack state every match (these objects are reused between matches)
+        this.model = createBasicCharacterMesh(0,0,0);
+        this.hitBox = createBasicCharacterBounding(0,0,0);
+        this.slicesToken = createBasicCharacterMesh(0,0,0).torso.rightArm.rightHand.coin;
+        this.canAAttack.fill(true);
+        this.canBAttack.fill(true);
+        this.hitByA.fill(false);
+        this.hitByB.fill(false);
         //spawn location
         this.name = "Raider"
 
@@ -23,8 +31,8 @@ var raider = {
         this.heldKeys = {up: false, down: false, left: false, right: false, attack1: false,
         attack2: false}
 
-        this.basicAttackObj = raiderBasic;
-        this.specialAttackObj = raiderSpecial;
+        this.basicAttackObj = Object.assign({}, raiderBasic);
+        this.specialAttackObj = Object.assign({}, raiderSpecial);
         this.damageDeal = 0;
 
         this.fsToken = createFSToken();
@@ -137,9 +145,7 @@ var raider = {
         this.y += this.yVel;
 
         if(Math.abs(this.xVel) > 5.5 || Math.abs(this.yVel) > 5.5){
-          var trail = this.model.clone();
-          stage.scene.add(trail);
-          setTimeout(function(){stage.scene.remove(trail)}, 50);
+          spawnTrail(this.model);
         }
 
         //other held keys
@@ -315,28 +321,28 @@ var raider = {
 
           //HITBOX CHECK GOES HERE
           if(this.facingL){
-            var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.coin, 0xff0000) //same check
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.coin); //same check
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(A,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.coin, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
             }
           }
           else{
-            var bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.leftArm);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(A,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -391,14 +397,14 @@ var raider = {
 
 
 
-                var bbox = new THREE.BoxHelper(this.model, 0xff0000)
-                this.attackbbox = new THREE.Box3().setFromObject(bbox);
+                this.attackbbox = new THREE.Box3().setFromObject(this.model);
 
                 if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
                   this.checkHit(FA,"A");
                 }
 
                 if(hitBoxesOn){
+                  let bbox = new THREE.BoxHelper(this.model, 0xff0000);
                   stage.scene.add(bbox);
                   setTimeout(function(){bbox.geometry.dispose();}, 50);
                   setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -440,14 +446,14 @@ var raider = {
           this.model.rotation.y = cD*12;
 
 
-          var bbox = new THREE.BoxHelper(this.model.torso, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(DA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.torso, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -472,14 +478,14 @@ var raider = {
           this.model.hat.rotation.y = c*8;
 
 
-          var bbox = new THREE.BoxHelper(this.model.hat, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.hat);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(UA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.hat, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -505,14 +511,14 @@ var raider = {
 
 
           if(this.basicAttackFrames < this.basicAttackObj.attackFrames[NA] - 2){
-            var bbox = new THREE.BoxHelper(this.model.hat, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.hat);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(NA,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.hat, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -544,14 +550,14 @@ var raider = {
           this.model.torso.leftArm.scale.set(1,1.5,1);
           this.model.torso.rightArm.scale.set(1,1.5,1);
 
-          var bbox = new THREE.BoxHelper(this.model, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(S,"B");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -639,14 +645,14 @@ var raider = {
 
         if(this.holdingSlices){
             coinToss(ATTACK, this.slicesToken);
-            var bbox = new THREE.BoxHelper(this.slicesToken, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.slicesToken);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(SS,"B");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.slicesToken, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -654,14 +660,14 @@ var raider = {
         }
         else{
             coinToss(ATTACK, this.fsToken);
-            var bbox = new THREE.BoxHelper(this.fsToken, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.fsToken);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(SS,"B");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.fsToken, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -708,14 +714,14 @@ var raider = {
                setTimeout(function(){boxH1.geometry.dispose()}, 28);
 
 
-               var bbox = new THREE.BoxHelper(this.model.hat, 0xff0000)
-               this.attackbbox = new THREE.Box3().setFromObject(bbox);
+               this.attackbbox = new THREE.Box3().setFromObject(this.model.hat);
 
                if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
                  this.checkHit(US,"B");
                }
 
                if(hitBoxesOn){
+                 let bbox = new THREE.BoxHelper(this.model.hat, 0xff0000);
                  stage.scene.add(bbox);
                  setTimeout(function(){bbox.geometry.dispose();}, 50);
                  setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -962,21 +968,24 @@ var raider = {
 
     },
     checkHit: function(attackType, moveType){
+      if(this.otherPlayer.respawnGuard > 0){
+        return;
+      }
       //recieves the call from the animation code and the hitbox produced during,
       //animation, checks what type of move it's hit by, calculates damage and then
       //ccalls the function that does knockback
       if(moveType == "A"){
         if(!this.otherPlayer.hitByA[attackType]){
-          damageToDeal = this.basicAttackObj.damage[attackType];
+          var damageToDeal = this.basicAttackObj.damage[attackType];
           if(this.holdingSlices){
               damageToDeal *=2;
           }
-          angleToApply = this.basicAttackObj.launchAngle[attackType];
+          var angleToApply = this.basicAttackObj.launchAngle[attackType];
           if(this.holdingSlices){
-              tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType]*2,this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback/2);
+              var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType]*2,this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback/2);
           }
           else{
-              tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType]/2,this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback*2);
+              var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType]/2,this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback*2);
               tKnockback*=3;
           }
 
@@ -997,16 +1006,16 @@ var raider = {
       else{
         if(!this.otherPlayer.hitByB[attackType]){
 
-          damageToDeal = this.specialAttackObj.damage[attackType];
+          var damageToDeal = this.specialAttackObj.damage[attackType];
           if(this.holdingSlices){
               damageToDeal *=2;
           }
-          angleToApply = this.specialAttackObj.launchAngle[attackType];
+          var angleToApply = this.specialAttackObj.launchAngle[attackType];
           if(this.holdingSlices){
-              tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType]*2,this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback/2);
+              var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType]*2,this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback/2);
           }
           else{
-              tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType]/2,this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback*2);
+              var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType]/2,this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback*2);
               tKnockback*=3;
           }
           this.otherPlayer.isHit = true;
@@ -1078,6 +1087,14 @@ var raider1 = {
         for(var i = 0; i < keys.length; i++){
             this[keys[i]] = charProto[keys[i]];
         }
+        //fresh meshes and attack state every match (these objects are reused between matches)
+        this.model = createBasicCharacterMesh(0,0,0);
+        this.hitBox = createBasicCharacterBounding(0,0,0);
+        this.slicesToken = createBasicCharacterMesh(0,0,0).torso.rightArm.rightHand.coin;
+        this.canAAttack.fill(true);
+        this.canBAttack.fill(true);
+        this.hitByA.fill(false);
+        this.hitByB.fill(false);
         //spawn location
         this.name = "Raider"
 
@@ -1087,8 +1104,8 @@ var raider1 = {
         this.heldKeys = {up: false, down: false, left: false, right: false, attack1: false,
         attack2: false}
 
-        this.basicAttackObj = raiderBasic;
-        this.specialAttackObj = raiderSpecial;
+        this.basicAttackObj = Object.assign({}, raiderBasic);
+        this.specialAttackObj = Object.assign({}, raiderSpecial);
         this.damageDeal = 0;
 
         this.fsToken = createFSToken();
@@ -1201,9 +1218,7 @@ var raider1 = {
         this.y += this.yVel;
 
         if(Math.abs(this.xVel) > 5.5 || Math.abs(this.yVel) > 5.5){
-          var trail = this.model.clone();
-          stage.scene.add(trail);
-          setTimeout(function(){stage.scene.remove(trail)}, 50);
+          spawnTrail(this.model);
         }
 
         //other held keys
@@ -1379,28 +1394,28 @@ var raider1 = {
 
           //HITBOX CHECK GOES HERE
           if(this.facingL){
-            var bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.coin, 0xff0000) //same check
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.rightArm.rightHand.coin); //same check
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(A,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.rightArm.rightHand.coin, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
             }
           }
           else{
-            var bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.torso.leftArm);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(A,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.torso.leftArm, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1428,7 +1443,7 @@ var raider1 = {
           }
       }
 
-      if(!this.canAAttack){
+      if(!this.canAAttack[FA]){
                 this.basicAttackFrames-=1;
                 //ANIMATIONS GO HERE
                 var c = ((this.basicAttackObj.attackFrames[FA]-this.basicAttackFrames)/this.basicAttackObj.attackFrames[FA]);
@@ -1455,14 +1470,14 @@ var raider1 = {
 
 
 
-                var bbox = new THREE.BoxHelper(this.model, 0xff0000)
-                this.attackbbox = new THREE.Box3().setFromObject(bbox);
+                this.attackbbox = new THREE.Box3().setFromObject(this.model);
 
                 if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
                   this.checkHit(FA,"A");
                 }
 
                 if(hitBoxesOn){
+                  let bbox = new THREE.BoxHelper(this.model, 0xff0000);
                   stage.scene.add(bbox);
                   setTimeout(function(){bbox.geometry.dispose();}, 50);
                   setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1504,14 +1519,14 @@ var raider1 = {
           this.model.rotation.y = cD*12;
 
 
-          var bbox = new THREE.BoxHelper(this.model.torso, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.torso);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(DA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.torso, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1536,14 +1551,14 @@ var raider1 = {
           this.model.hat.rotation.y = c*8;
 
 
-          var bbox = new THREE.BoxHelper(this.model.hat, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model.hat);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(UA,"A");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model.hat, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1569,14 +1584,14 @@ var raider1 = {
 
 
           if(this.basicAttackFrames < this.basicAttackObj.attackFrames[NA] - 2){
-            var bbox = new THREE.BoxHelper(this.model.hat, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.model.hat);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(NA,"A");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.model.hat, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1608,14 +1623,14 @@ var raider1 = {
           this.model.torso.leftArm.scale.set(1,1.5,1);
           this.model.torso.rightArm.scale.set(1,1.5,1);
 
-          var bbox = new THREE.BoxHelper(this.model, 0xff0000)
-          this.attackbbox = new THREE.Box3().setFromObject(bbox);
+          this.attackbbox = new THREE.Box3().setFromObject(this.model);
 
           if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
             this.checkHit(S,"B");
           }
 
           if(hitBoxesOn){
+            let bbox = new THREE.BoxHelper(this.model, 0xff0000);
             stage.scene.add(bbox);
             setTimeout(function(){bbox.geometry.dispose();}, 50);
             setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1703,14 +1718,14 @@ var raider1 = {
 
         if(this.holdingSlices){
             coinToss(ATTACK, this.slicesToken);
-            var bbox = new THREE.BoxHelper(this.slicesToken, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.slicesToken);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(SS,"B");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.slicesToken, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1718,14 +1733,14 @@ var raider1 = {
         }
         else{
             coinToss(ATTACK, this.fsToken);
-            var bbox = new THREE.BoxHelper(this.fsToken, 0xff0000)
-            this.attackbbox = new THREE.Box3().setFromObject(bbox);
+            this.attackbbox = new THREE.Box3().setFromObject(this.fsToken);
 
             if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
               this.checkHit(SS,"B");
             }
 
             if(hitBoxesOn){
+              let bbox = new THREE.BoxHelper(this.fsToken, 0xff0000);
               stage.scene.add(bbox);
               setTimeout(function(){bbox.geometry.dispose();}, 50);
               setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -1772,14 +1787,14 @@ var raider1 = {
                setTimeout(function(){boxH1.geometry.dispose()}, 28);
 
 
-               var bbox = new THREE.BoxHelper(this.model.hat, 0xff0000)
-               this.attackbbox = new THREE.Box3().setFromObject(bbox);
+               this.attackbbox = new THREE.Box3().setFromObject(this.model.hat);
 
                if(this.attackbbox.intersectsBox(this.otherPlayer.hitbbox)){
                  this.checkHit(US,"B");
                }
 
                if(hitBoxesOn){
+                 let bbox = new THREE.BoxHelper(this.model.hat, 0xff0000);
                  stage.scene.add(bbox);
                  setTimeout(function(){bbox.geometry.dispose();}, 50);
                  setTimeout(function(){  stage.scene.remove(bbox);}, 50);
@@ -2026,21 +2041,24 @@ var raider1 = {
 
     },
     checkHit: function(attackType, moveType){
+      if(this.otherPlayer.respawnGuard > 0){
+        return;
+      }
       //recieves the call from the animation code and the hitbox produced during,
       //animation, checks what type of move it's hit by, calculates damage and then
       //ccalls the function that does knockback
       if(moveType == "A"){
         if(!this.otherPlayer.hitByA[attackType]){
-          damageToDeal = this.basicAttackObj.damage[attackType];
+          var damageToDeal = this.basicAttackObj.damage[attackType];
           if(this.holdingSlices){
               damageToDeal *=2;
           }
-          angleToApply = this.basicAttackObj.launchAngle[attackType];
+          var angleToApply = this.basicAttackObj.launchAngle[attackType];
           if(this.holdingSlices){
-              tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType]*2,this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback/2);
+              var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType]*2,this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback/2);
           }
           else{
-              tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType]/2,this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback*2);
+              var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.basicAttackObj.damage[attackType]/2,this.otherPlayer.weight,this.basicAttackObj.scaling, this.basicAttackObj.knockback*2);
               tKnockback*=3;
           }
 
@@ -2060,16 +2078,16 @@ var raider1 = {
       }
       else{
         if(!this.otherPlayer.hitByB[attackType]){
-          damageToDeal = this.specialAttackObj.damage[attackType];
+          var damageToDeal = this.specialAttackObj.damage[attackType];
           if(this.holdingSlices){
               damageToDeal *=2;
           }
-          angleToApply = this.specialAttackObj.launchAngle[attackType];
+          var angleToApply = this.specialAttackObj.launchAngle[attackType];
           if(this.holdingSlices){
-              tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType]*2,this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback/2);
+              var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType]*2,this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback/2);
           }
           else{
-              tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType]/2,this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback*2);
+              var tKnockback = calculateKnockback(this.otherPlayer.percentage, this.specialAttackObj.damage[attackType]/2,this.otherPlayer.weight,this.specialAttackObj.scaling, this.specialAttackObj.knockback*2);
               tKnockback*=3;
           }
           this.otherPlayer.isHit = true;
@@ -2146,7 +2164,7 @@ function coinToss(attackBoolean, model) {
 }
 
 function createFSToken(){
-    fsCoin = new THREE.Object3D();
+    var fsCoin = new THREE.Object3D();
     var coinBox = new THREE.CylinderGeometry(2,2,1, 19);
     var coinMat = new THREE.MeshPhongMaterial({ color: 0xf2be75, map: new THREE.TextureLoader().load('images/fsToken.jpg')});//load('images/slicesToken.jpg')});'images/flourSaltLogo.png'
 

@@ -5,6 +5,7 @@ var selectableChars;
 var p1Model, p2Model;
 
 var gravity = 2;
+var grabbedPlayer1, grabbedPlayer2;
 
 var lockInMessage;
 
@@ -60,7 +61,7 @@ function characterSelectLoop(){
         container.appendChild(lockInDiv);
         lockInMessage = true;
     }
-    else if(((!p1InPosition) || (!p1InPosition)) && lockInMessage){
+    else if(((!p1InPosition) || (!p2InPosition)) && lockInMessage){
         var boxVar = document.getElementById("lockInReady");
         if(boxVar != undefined){
             boxVar.parentNode.removeChild(boxVar);
@@ -81,8 +82,7 @@ function characterSelectLoop(){
 
         cleanUpDivs();
 
-        var help = document.getElementById("myModal");
-        help.parentNode.removeChild(help);
+        removeHelpModal();
 
         buildStageSelect();
     }
@@ -167,7 +167,10 @@ function buildCharacterSelect(){
   if(helpOn){
     var container = document.getElementById("container");
     var modalDiv = document.createElement("div");
-    modalDiv.class = "modal";
+    modalDiv.className = "modal";
+    //.modal is display:none by default, which would hide the help box inside it
+    modalDiv.style.display = "block";
+    modalDiv.style.pointerEvents = "none";
     modalDiv.innerHTML = '<div class="modal-content" id = "myModal"><div class="modal-header"><h2>Character Select Help</h2></div><div class="modal-body"><p>Player 1</p><p>WASD to move, J to select</p>'+
                         '<p>Player 2</p><p>Arrow Keys to move, 1 to select</p>'+
                         '<p>Hover your circle over a player model and then press select to grab</p><p>Drag player over the bottom boxes and then press select again to drop</p>'+
@@ -179,6 +182,7 @@ function buildCharacterSelect(){
     var modal = document.getElementById("myModal");
 
     modal.style.display = "block";
+    modal.style.pointerEvents = "auto";
 
     var close = document.getElementById("closeButton");
     close.onclick = function(event) {
@@ -464,31 +468,12 @@ function updateGrabbedPlayers(){
 
 function updateP2Controller(){
     if(inCharSelect){
-        if(axis2.length == 2){
-            if(axis2[0] < -0.5){
-                heldDown2.left = true;
-                heldDown2.right = false;
-            }
-            else if(axis2[0] > 0.5){
-                heldDown2.right = true;
-                heldDown2.left = false;
-            }
-
-            if(axis2[1] < -0.8){
-                heldDown2.up = true;
-                heldDown2.down = false;
-            }
-            else if(axis2[1] > 0.8){
-                heldDown2.down = true;
-                heldDown2.up = false;
-
-            }
-        }
-        else{
-            heldDown2.left = false;
-            heldDown2.right = false;
-            heldDown2.up = false;
-            heldDown2.down = false;
+        if(axis2.length >= 2){
+            //stick released clears the direction (negative Y is up)
+            heldDown2.left = axis2[0] < -0.5;
+            heldDown2.right = axis2[0] > 0.5;
+            heldDown2.up = axis2[1] < -0.5;
+            heldDown2.down = axis2[1] > 0.5;
         }
 
         if(pressedButtons2[1]){
@@ -514,31 +499,12 @@ function updateP2Controller(){
 
 function updateP1Controller(){
     if(inCharSelect){
-        if(axis1.length == 2){
-            if(axis1[0] < -0.5){
-                heldDown1.left = true;
-                heldDown1.right = false;
-            }
-            else if(axis1[0] > 0.5){
-                heldDown1.right = true;
-                heldDown1.left = false;
-            }
-
-            if(axis1[1] < -0.5){
-                heldDown1.up = true;
-                heldDown1.down = false;
-
-            }
-            else if(axis1[1] > 0.5){
-                heldDown1.down = true;
-                heldDown1.up = false;
-            }
-        }
-        else{
-            heldDown1.left = false;
-            heldDown1.right = false;
-            heldDown1.up = false;
-            heldDown1.down = false;
+        if(axis1.length >= 2){
+            //stick released clears the direction (negative Y is up)
+            heldDown1.left = axis1[0] < -0.5;
+            heldDown1.right = axis1[0] > 0.5;
+            heldDown1.up = axis1[1] < -0.5;
+            heldDown1.down = axis1[1] > 0.5;
         }
 
 

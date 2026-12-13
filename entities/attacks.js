@@ -2,9 +2,9 @@
 // normal attack
 var A = 0;
 //neutral, forward, back, up, down air attack
-var NA  = 1; FA = 2; BA = 3; UA = 4; DA = 5;
+var NA = 1, FA = 2, BA = 3, UA = 4, DA = 5;
 //special, side special, up special, down special
-var S = 0; SS = 1; US = 2; DS = 3;
+var S = 0, SS = 1, US = 2, DS = 3;
 
 
 var raiderBasic = {
@@ -72,7 +72,7 @@ function calculateKnockback(percent, damage, weight, scaling, base){
   //the damage of the move,
   //the weight of the hit player, the scaling and base knockbacks of the move
   //to calculate the speed of knockback on the player
-  knockback = (((((percent/10 + (percent*damage)/20)*weight*1.4)+18)*scaling)+base)*0.03
+  var knockback = (((((percent/10 + (percent*damage)/20)*weight*1.4)+18)*scaling)+base)*0.03
 
 
   return knockback;

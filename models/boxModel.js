@@ -1,3 +1,5 @@
+//temporaries the block builders below assign without declaring
+var n0, n1, n2, n3, n4, n5, ry;
 var BlockColors = {
     black:0x000000,
     red:0xff1100,
